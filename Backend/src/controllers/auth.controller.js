@@ -2,6 +2,7 @@ const userModel = require("../models/user.model")
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const tokenBlacklistModel = require("../models/blacklist.model")
+const { registerSchema, loginSchema } = require("../validators/auth.validator")
 
 /**
  * @name registerUserController
@@ -10,13 +11,15 @@ const tokenBlacklistModel = require("../models/blacklist.model")
  */
 async function registerUserController(req, res) {
 
-    const { username, email, password } = req.body
+    const result = registerSchema.safeParse(req.body)
 
-    if (!username || !email || !password) {
+    if (!result.success) {
         return res.status(400).json({
-            message: "Please provide username, email and password"
+            message: result.error.issues[0].message
         })
     }
+
+    const { username, email, password } = result.data
 
     const isUserAlreadyExists = await userModel.findOne({
         $or: [ { username }, { email } ]
@@ -44,7 +47,6 @@ async function registerUserController(req, res) {
 
     res.cookie("token", token)
 
-
     res.status(201).json({
         message: "User registered successfully",
         user: {
@@ -64,7 +66,15 @@ async function registerUserController(req, res) {
  */
 async function loginUserController(req, res) {
 
-    const { email, password } = req.body
+    const result = loginSchema.safeParse(req.body)
+
+    if (!result.success) {
+        return res.status(400).json({
+            message: result.error.issues[0].message
+        })
+    }
+
+    const { email, password } = result.data
 
     const user = await userModel.findOne({ email })
 
@@ -128,8 +138,6 @@ async function getMeController(req, res) {
 
     const user = await userModel.findById(req.user.id)
 
-
-
     res.status(200).json({
         message: "User details fetched successfully",
         user: {
@@ -140,8 +148,6 @@ async function getMeController(req, res) {
     })
 
 }
-
-
 
 module.exports = {
     registerUserController,
