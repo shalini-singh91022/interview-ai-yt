@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react'
 import "../style/home.scss"
 import { useInterview } from '../hooks/useInterview.js'
 import { useNavigate } from 'react-router'
+import { useAuth } from '../../auth/hooks/useAuth.js'
 
 const Home = () => {
 
@@ -11,6 +12,12 @@ const Home = () => {
     const resumeInputRef = useRef()
 
     const navigate = useNavigate()
+    const { handleLogout } = useAuth()
+
+const onLogout = async () => {
+    await handleLogout()
+    navigate("/login")
+}
 
     const handleGenerateReport = async () => {
         const resumeFile = resumeInputRef.current.files[ 0 ]
@@ -31,6 +38,9 @@ const Home = () => {
 
             {/* Page Header */}
             <header className='page-header'>
+                <button onClick={onLogout} className='generate-btn' style={{ marginLeft: "auto", display: "block" }}>
+    Logout
+</button>
                 <h1>Create Your Custom <span className='highlight'>Interview Plan</span></h1>
                 <p>Let our AI analyze the job requirements and your unique profile to build a winning strategy.</p>
             </header>
