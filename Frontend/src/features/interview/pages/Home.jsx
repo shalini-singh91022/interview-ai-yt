@@ -6,7 +6,7 @@ import { useAuth } from '../../auth/hooks/useAuth.js'
 
 const Home = () => {
 
-    const { loading, generateReport,reports } = useInterview()
+    const { loading, error, generateReport, reports } = useInterview()
     const [ jobDescription, setJobDescription ] = useState("")
     const [ selfDescription, setSelfDescription ] = useState("")
     const resumeInputRef = useRef()
@@ -19,11 +19,13 @@ const onLogout = async () => {
     navigate("/login")
 }
 
-    const handleGenerateReport = async () => {
-        const resumeFile = resumeInputRef.current.files[ 0 ]
-        const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+   const handleGenerateReport = async () => {
+    const resumeFile = resumeInputRef.current.files[ 0 ]
+    const data = await generateReport({ jobDescription, selfDescription, resumeFile })
+    if (data) {
         navigate(`/interview/${data._id}`)
     }
+}
 
     if (loading) {
         return (
@@ -122,6 +124,7 @@ const onLogout = async () => {
 
                 {/* Card Footer */}
                 <div className='interview-card__footer'>
+                    {error && <p style={{ color: "red" }}>{error}</p>}
                     <span className='footer-info'>AI-Powered Strategy Generation &bull; Approx 30s</span>
                     <button
                         onClick={handleGenerateReport}
